@@ -18,4 +18,14 @@ top_three = [i[0] for i in most_common]
 
 total = math.prod(top_three)
 
-print(total)
+print("most common total:", total)
+
+least_common = container_id_counter.most_common()[:-4:-1]
+
+print(least_common)
+
+bottom_three = [i[0] for i in least_common]
+
+least_total = math.prod(bottom_three)
+
+print("least common total:", least_total)
