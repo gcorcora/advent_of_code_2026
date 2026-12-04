@@ -67,12 +67,8 @@ sorted_instructions = []
 for char in "rvbgyo":
     sorted_instructions.extend([char]*instruction_counter[char])
 
-if len(sorted_instructions) == len(robot_instructions):
-    print("sorted instructions match original length")
 
 part_two_distance = distance_calculator(current_position, color_string, sorted_instructions)
-
-print(sorted_instructions)
 
 print("part two answer:", part_two_distance)
 
