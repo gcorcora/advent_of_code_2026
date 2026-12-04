@@ -3,48 +3,61 @@ from pathlib import Path
 
 #test tree grids, also
 tree_grid = Path("aoc_day3_input.txt").read_text(encoding="utf-8").splitlines()
+#tree_grid = Path("test_code.txt").read_text(encoding="utf-8").splitlines()
 
 tree_grid = [list(line) for line in tree_grid]
 
-square_count = 0
+part_1_square_count = 0
+part_2_square_count = 0
 
 max_row = len(tree_grid)
-max_col = len(tree_grid[0])
 
 #encounter a #? then count all other # in line
-    
-grid_of_idx_locations = []
 
-for line in tree_grid:
-    line_holder = []
-    for idx, tree in enumerate(line):
+#part 2 refactor so each location is a TUPLE
 
-        if tree == "#":
-            line_holder.append(idx)
+def find_tree_grid_locations(tree_grid: list) -> set:
+    trees = set()
 
-    grid_of_idx_locations.append(line_holder)
+    for line_idx, line in enumerate(tree_grid):
+
+        for tree_idx, tree in enumerate(line):
+
+            if tree == "#":
+                    trees.add((tree_idx, line_idx))
+
+
+    return trees
+
+tree_grid_set = find_tree_grid_locations(tree_grid)
 
 ##then go through the grid of idx locations, for each line find the difference between that item and every other item
 ##does something exist below it?
 
-for row_idx, line in enumerate(grid_of_idx_locations):
-    #row_idx = 1, line is list of tree locations
-    for idx_record_idx, tree_record in enumerate(line):
-        #getting index of tree record in the line and the actual tree index
+for x1_coord, y1_coord in tree_grid_set:
+    for x2_coord, y2_coord in tree_grid_set:
+        ##ONLY consider if 2nd coords are greater than first coords
+        if (x1_coord, y1_coord) >= (x2_coord, y2_coord):
+            continue
 
-        #loop through the other items in the line
+        rise = y2_coord - y1_coord
+        run = x2_coord - x1_coord
 
-        for other_tree_idx in range(idx_record_idx+1, len(line)):
-            #what is the number of where we can find the other tree?
-            other_tree = line[other_tree_idx]
-            #how long is the square?
-            square_side_length = other_tree - tree_record
+        other_coords1 = (x1_coord - rise, y1_coord + run)
+        other_coords2 = (x2_coord - rise, y2_coord + run)
 
-            #length doesn't overshoot
-            if not (square_side_length + row_idx) >= max_row:
-                #check if both trees in that line
-                other_row_to_check = grid_of_idx_locations[row_idx+square_side_length]
-                if other_tree in other_row_to_check and tree_record in other_row_to_check:
-                    square_count += 1
+        ### we want to make sure we don't double count, but when does that happen?
+        #only count things to the RIGHT or DOWN, so like upper/lower triangular
+        if (x1_coord, y1_coord) >= other_coords1 or (x1_coord, y1_coord) >= other_coords2:
+            continue
 
-print("total squares", square_count)
+        if other_coords1 in tree_grid_set and other_coords2 in tree_grid_set:
+            #don't need to test x1_coord, y1_coord and x2_coord, y2_coord because obviously those are in the set
+            part_2_square_count += 1
+
+            #ONLY add to part_1 if not diag
+            if rise == 0:
+                part_1_square_count += 1
+
+print("part 1 answer:", part_1_square_count)
+print("part 2 answer:", part_2_square_count)
